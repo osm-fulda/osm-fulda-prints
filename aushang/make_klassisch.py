@@ -2,12 +2,12 @@
 """OSM-Fulda-Aushang, der klassische – für Pinnwand, Schwarzes Brett und Schaufenster.
 
 Ein QR-Code zum Einstieg (StreetComplete), die Community dezent in der Fußzeile.
-Gestaltet auf A5 (148 x 210), gedruckt im Endformat 137 x 194 mm wie die anderen Aushänge
-(../gemeinsam/make_a4.py: a5_two_up, zwei pro A4-Bogen, Schnittmarken).
+Gestaltet auf A5 (148 x 210), gedruckt auf 134 x 190 mm wie die anderen Aushänge
+(../gemeinsam/make_a4.py: a5_two_up, zwei pro A4-Bogen, je mittig auf einer A5-Hälfte).
 
 Nur eine Seite. Pinnwand/Brett: einseitig drucken (Seite 1). Glasscheibe: beidseitig, dann ist
 die Vorderseite von innen und außen lesbar.
-  aushang-klassisch-a4.pdf       – Seite 1 mit Schnittlinien, Seite 2 = dieselbe Seite ohne Linien für Duplex
+  aushang-klassisch-a4.pdf       – Seite 1 mit Schnittlinie in der Mitte, Seite 2 = dieselbe Seite ohne Linien für Duplex
   aushang-klassisch.svg/png      – Einzelseite zur Kontrolle
 
 Schrift, Titelbild und URLs aus ../gemeinsam (druck.py).
@@ -219,7 +219,7 @@ def front(uid):
 
     foot = H - M
     name, links = FRONT["footer"]
-    fs = druck.shrink(f"{name} · {links}", 700, 3.9, TW, "Absenderzeile")   # gedruckt (137/148) gut 3,5 mm
+    fs = druck.shrink(f"{name} · {links}", 700, 3.9, TW, "Absenderzeile")   # gedruckt (134/148) gut 3,5 mm
     out.append(f'<text x="{M}" y="{foot:.2f}" font-size="{fs:.3f}" font-weight="700" fill="{INK}">'
                f'{escape(name)} · <tspan fill="{ACCENT}">{escape(links)}</tspan></text>')
     top = qr_cta(out, foot - 8)

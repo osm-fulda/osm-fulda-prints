@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gemeinsame Bausteine der Aushänge: Text, QR-Feld unten, Seite, Bauen.
 
-Gezeichnet wird auf A4 hoch (210 x 297, alle Maße in mm); gedruckt werden zwei pro A4-Bogen im
-Endformat 137 x 194 mm (A5-Verhältnis), mit Schnittmarken – build() verkleinert. Die Zeichnungen nutzen auch ../motivkarten; der klassische Aushang hat sein eigenes Skript
+Gezeichnet wird auf A4 hoch (210 x 297, alle Maße in mm); gedruckt werden zwei pro A4-Bogen, je
+134 x 190 mm mittig auf einer A5-Hälfte (make_a4.a5_two_up) – build() verkleinert. Die Zeichnungen nutzen auch ../motivkarten; der klassische Aushang hat sein eigenes Skript
 (make_klassisch.py).
 Schrift, Farben und QR-Codes kommen aus ../gemeinsam (druck.py).
 """
@@ -24,7 +24,7 @@ INK, GREY = druck.INK, druck.GREY
 FOOTER_NAME = druck.ABSENDER
 FOOTER_LINKS = druck.KONTAKT
 FOOTER = f"{FOOTER_NAME} · {FOOTER_LINKS}"
-FOOTER_SIZE = 5.4            # gedruckt (Maßstab 137/210) gut 3,5 mm
+FOOTER_SIZE = 5.4            # gedruckt (Maßstab 134/210) knapp 3,5 mm
 
 
 def footer(out, x, y, ink, accent, size=FOOTER_SIZE, two_lines=False, width=TW):
@@ -136,7 +136,7 @@ def a5(svg_text, uid):
 
 def build(name, svg_text):
     """SVG (A4-Koordinaten) und Vorschau-PNG schreiben, dazu den Druckbogen <name>-a4.pdf:
-    zwei Blätter im Endformat 137 x 194 mm auf A4 quer, mit Schnittmarken (make_a4.a5_two_up).
+    zwei Blätter auf A4 quer, je mittig auf einer A5-Hälfte, Schnitt in der Mitte (make_a4.a5_two_up).
     Ordner: druck.ausgabe("aushang")."""
     os.chdir(druck.ausgabe("aushang"))
     with open(f"{name}.svg", "w") as f:

@@ -17,7 +17,7 @@ alle), Gelb (Politik, Daten), Pixel (Gamer), Pappe (Umwelt, Klima), Sozial (Barr
 
 ## Aushänge
 
-Endformat 137 × 194 mm, zwei pro A4-Bogen, einseitig. Zielgruppen, Regeln und Hintergründe:
+Zwei pro A4-Bogen, einseitig. Einmal in der Mitte halbieren, fertig ist A5 – passt in A5-Laminierfolien. Zielgruppen, Regeln und Hintergründe:
 [`aushang/README.md`](aushang/README.md).
 
 | Klassisch | Gelb | Pixel | Pappe | Sozial |
@@ -133,9 +133,13 @@ Wie gedruckt und geschnitten wird, steht gleich hier drunter.
 
 ## Schneiden
 
-Karten und Aushänge liegen ohne Abstand aneinander, der Rand zum Papier fällt weg – ein Schnitt pro
-Kante (Aushänge: 5 Schnitte pro Bogen, Karten: 3 senkrecht und 6 waagerecht). So stört der nicht
-bedruckbare Druckerrand nicht und alle Teile sind gleich groß. Die **Vorderseite** hat durchgehende
+**Aushänge:** den Bogen einmal in der Mitte halbieren (hellgraue Linie), jede Hälfte ist genau A5.
+Der Aushang sitzt mit weißem Rand mittig darauf, der Schnitt liegt im weißen Streifen dazwischen –
+ein paar mm daneben schaden nicht.
+
+**Karten** liegen ohne Abstand aneinander, der Rand zum Papier fällt weg – ein Schnitt pro Kante
+(3 senkrecht und 6 waagerecht). So stört der nicht bedruckbare Druckerrand nicht und alle Teile
+sind gleich groß. Die **Vorderseite** hat durchgehende
 hellgraue Haarlinien über den ganzen Bogen, sie bleiben nach jedem Schnitt sichtbar.
 **Mit der Vorderseite nach oben schneiden**, Klinge genau auf die Linie. Die Rückseite hat
 absichtlich keine Linien (Duplex-Versatz von 1–2 mm würde sie auf die Karte schieben); die

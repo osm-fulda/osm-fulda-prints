@@ -4,7 +4,9 @@ Fünf Aushänge fürs Schwarze Brett, die Pinnwand und das Schaufenster. Jeder s
 alle haben denselben Aufbau. Am Stand liegen sie hinter dem Aufsteller „Häng mich auf!“; wer einen
 mitnimmt, sucht sich das Motiv aus, das zu den Leuten an seinem Ort passt.
 
-Endformat **137 × 194 mm** (Seitenverhältnis A5), zwei pro A4-Bogen mit Schnittmarken. Einseitig.
+Zwei pro A4-Bogen, einseitig. **Ein Schnitt in der Mitte**, jede Hälfte ist genau A5 (148,5 × 210 mm) und
+passt in A5-Laminierfolien. Bedruckt sind 134 × 190 mm mittig darauf, rundum mindestens 7 mm weiß –
+so bleibt alles im bedruckbaren Bereich, auch am Blattende, wo viele Drucker mehr Rand brauchen.
 
 | | Motiv | Zielgruppe | Was sie antreibt | Aufhänger | Druckbogen |
 |---|---|---|---|---|---|
@@ -39,7 +41,7 @@ Karten zum Liegenlassen: [`../motivkarten/`](../motivkarten/).
 - **QR-Code** mit weißer Ruhezone von 4 Modulen (ISO/IEC 18004). `common.qr_block` rechnet sie aus der
   Modulgröße aus. Beim Sozial-Aushang steht der Code rechts unten, wo die Leserichtung endet.
 - **Kontrast nach WCAG:** Fließtext mindestens 4,5:1, große Schrift und Grafik mindestens 3:1.
-- **Fußzeile:** Name dunkel, Adressen in der Akzentfarbe des Blatts, gedruckt gut 3,5 mm hoch.
+- **Fußzeile:** Name dunkel, Adressen in der Akzentfarbe des Blatts, gedruckt rund 3,5 mm hoch.
 - **Pixel-Aushang:** ein Grundpixel `U` = 0,75 mm; jedes Pixel ist ein ganzes Vielfaches davon
   (Karte ×4, Figuren ×2, Schrift ×1/×2). Der Titel nutzt eine eigene 5×7-Pixelschrift im Skript,
   Silkscreen nur im Spielbild.
