@@ -2,6 +2,7 @@
 """Aushang für Umweltbewusste: Demo-Pappschild „Mapping for Future“ (A5, gezeichnet auf A4).
 
   aushang-pappe.png, aushang-pappe-a4.pdf (Bogen, 2x A5)
+  aushang-pappe-quer.png, aushang-pappe-quer-a4.pdf (A5 quer, z.B. fürs Autofenster)
 
 Idee: Ästhetik der Klima-Demos (Pappe, Filzstift, Klebeband) und ein Wortspiel auf „Fridays for Future“,
 gewendet auf OpenStreetMap. Ein Bild, eine Botschaft, ein QR-Code zu StreetComplete.
@@ -201,16 +202,21 @@ def qr_note(out, x, y, size, rot, url):
     return w, h
 
 
-def poster():
-    out = []
+SIGN_W, SIGN_H = TW - 4, 128
+STICK_X = W / 2
+
+
+def sign_scene(out, qs=40, stick=H):
+    """Demo-Szene in A4-Koordinaten: Schilder, großes Schild an der Latte, QR-Zettel, „Scan mich!“.
+
+    Gibt die Unterkante des großen Schilds und die Unterkante des Klebebands zurück.
+    """
     crowd(out)
-    sw, sh = TW - 4, 128
-    stick_x = W / 2
-    end = main_sign(out, stick_x, M + 27 + sh / 2, sw, sh, -4, stick=H)   # oben Platz für Himmel
-    y0 = end + 7
+    sw, sh = SIGN_W, SIGN_H
+    stick_x = STICK_X
+    end = main_sign(out, stick_x, M + 27 + sh / 2, sw, sh, -4, stick=stick)   # oben Platz für Himmel
 
     # rechts: QR-Zettel unten ans Schild geklebt; darunter ein Streifen Klebeband mit „Scan mich!“ quer über den Pfosten
-    qs = 40
     nx = stick_x + 14
     ny = end - 12                                  # oben auf das Schild geklebt, hängt nach unten
     nw, nh = qr_note(out, nx, ny, qs, 3, druck.go("loslegen"))
@@ -220,6 +226,20 @@ def poster():
     out.append(f'<path d="{jagged_rect(random.Random(5), lx, ly, lw_, lh, 0.5)}" fill="{TAPE}"/>')
     out.append(mtext(lx + 5, ly + lh / 2 + mcap(7.5) / 2, "SCAN MICH!", 7.5, PEN, 0, bold=0.3))
     out.append("</g>")
+    return end, ly + lh
+
+
+QUESTIONS = ["Wo endet der Radweg?", "Wo fehlt Schatten?", "Wo ist die nächste Ladesäule?"]
+USE = ["Was du in OpenStreetMap einträgst,", "nutzen Rad-Apps, Forschung", "und Stadtplanung."]
+NONPROFIT = ["Keine Firma, kein Profit –", "über zwei Millionen Freiwillige weltweit."]
+RULE = "Einzige Regel: Nur eintragen, was es wirklich gibt."
+
+
+def poster():
+    out = []
+    sw, sh, stick_x = SIGN_W, SIGN_H, STICK_X
+    end, tape_bottom = sign_scene(out)
+    y0 = end + 7
 
     # links: ein großer Satz, ein kleiner, ohne Kasten direkt auf dem Himmel
     lw = stick_x - 10 - M
@@ -232,10 +252,9 @@ def poster():
         for i, line in enumerate(lines):
             out.append(text(M, y + i * 5.6 * 1.28, line, 5.6, weight, col))
         return y + (len(lines) - 1) * 5.6 * 1.28
-    y = block(y, ["Wo endet der Radweg?", "Wo fehlt Schatten?", "Wo ist die nächste Ladesäule?"], 600, c.INK, 5)
-    y = block(y, ["Was du in OpenStreetMap einträgst,", "nutzen Rad-Apps, Forschung", "und Stadtplanung."],
-              500, c.INK, 4)
-    y = block(y, ["Keine Firma, kein Profit –", "über zwei Millionen Freiwillige weltweit."], 500, "#2b4a5e", 4)
+    y = block(y, QUESTIONS, 600, c.INK, 5)
+    y = block(y, USE, 500, c.INK, 4)
+    y = block(y, NONPROFIT, 500, "#2b4a5e", 4)
     assert all(druck.text_width(l, 600, 5.6) <= lw for l in ["Was du in OpenStreetMap einträgst,",
                                                               "über zwei Millionen Freiwillige weltweit."])
     foot = H - M + 3
@@ -247,15 +266,56 @@ def poster():
     pole = stick_x - 5 * math.cos(a) + (top_line - (M + 27 + sh / 2)) * math.sin(a)
     fw = c.footer(out, M, fy, c.INK, PEN_GREEN, two_lines=True, width=pole - 3.01 - M)
     assert M + fw < pole - 3, "Fußzeile läuft in den Pfosten"
-    out.append(text(M, foot, "Einzige Regel: Nur eintragen, was es wirklich gibt.", 3.6, 500, "#2b4a5e"))
+    out.append(text(M, foot, RULE, 3.6, 500, "#2b4a5e"))
     assert y < top_line - 4, (round(y, 1), round(top_line - 4, 1))
-    assert ly + lh < H - 4, "Klebeband ragt aus dem Blatt"
+    assert tape_bottom < H - 4, "Klebeband ragt aus dem Blatt"
     return c.page(BG, out)
+
+
+def poster_quer():
+    """Querformat (A4 quer gezeichnet): links die Demo-Szene verkleinert, rechts Text und Absender.
+
+    Der QR-Zettel bleibt in der Szene und wird dafür größer gezeichnet, damit er nach dem
+    Verkleinern so groß ist wie im Hochformat.
+    """
+    w, h = c.size(quer=True)
+    sc = 0.75
+    out = [f'<g transform="scale({sc})">']
+    _, tape_bottom = sign_scene(out, qs=40 / sc, stick=h / sc)
+    out.append("</g>")
+    assert tape_bottom * sc < h - 6, ("Szene zu hoch", round(tape_bottom * sc, 1))
+    rx = W * sc + 10
+    rw = w - M - rx
+
+    # Text so groß, wie die Spalte breit ist; der freie Platz verteilt sich gleichmäßig auf die Abstände,
+    # damit der Text die Spalte vom Kopf bis zum Absender füllt.
+    hs = c.fit(["Die Zukunft beginnt", "vor deiner Tür."], 700, 20, rw)
+    bs = c.fit(QUESTIONS + USE + NONPROFIT, 600, 8.5, rw)
+    blocks = [(["Die Zukunft beginnt", "vor deiner Tür."], hs, 700, c.INK, 1.08),
+              (QUESTIONS, bs, 600, c.INK, 1.28), (USE, bs, 500, c.INK, 1.28), (NONPROFIT, bs, 500, "#2b4a5e", 1.28)]
+    foot = h - M + 3
+    out.append(text(rx, foot, RULE, 5.0, 500, "#2b4a5e"))
+    fy = foot - 9
+    c.footer(out, rx, fy, c.INK, PEN_GREEN, two_lines=True, width=rw)
+    bottom = fy - c.FOOTER_SIZE * 1.25 - druck.cap_height(700, c.FOOTER_SIZE)   # Oberkante Absender
+    heights = [druck.cap_height(wt, sz) + (len(ls) - 1) * sz * ld for ls, sz, wt, _, ld in blocks]
+    free = bottom - (M + 2) - sum(heights)
+    gap = free / len(blocks)             # Abstände: nach Titel, zwischen den Blöcken und vor dem Absender
+    assert gap >= 6, ("rechte Spalte zu voll", round(gap, 1))
+    y = M + 2
+    for (lines, size, weight, col, lead), bh in zip(blocks, heights):
+        base = y + druck.cap_height(weight, size)
+        for i, line in enumerate(lines):
+            assert druck.text_width(line, weight, size) <= rw + 0.01, line
+            out.append(text(rx, base + i * size * lead, line, size, weight, col))
+        y += bh + gap * (1.4 if lines is blocks[0][0] else 0.87)   # nach dem Titel etwas mehr Luft
+    return c.page(BG, out, quer=True)
 
 
 def main():
     druck.use_project_fonts()
     c.build("aushang-pappe", poster())
+    c.build("aushang-pappe-quer", poster_quer(), quer=True)
 
 
 if __name__ == "__main__":

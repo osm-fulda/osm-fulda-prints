@@ -3,6 +3,7 @@
 
   aushang-pixel.png, -a4.pdf          – helle Fassung, wird gedruckt (Bogen, 2x A5)
   aushang-pixel-dunkel.png, -a4.pdf   – optional (python3 make_pixel.py dunkel), viel Toner
+  aushang-pixel-quer.png, -a4.pdf     – A5 quer (z.B. fürs Autofenster), ebenso -dunkel-quer
 
 Regeln, nach denen das Blatt gebaut ist:
 - Eine Geschichte: Titel, Bild, Spruch und QR-Text reden alle vom eigenen Viertel.
@@ -76,8 +77,14 @@ def ptext(x, top, s, k, fill, anchor="start"):
 
 
 def sprite(out, x, y, k, rows, colors):
-    """Pixelbild aus Zeichen-Zeilen; ein Zeichen = k × U."""
+    """Pixelbild aus Zeichen-Zeilen; ein Zeichen = k × U.
+
+    Pro Farbe ein einziger Pfad aus allen Strecken: Innerhalb eines Pfads glättet ein PDF-Viewer nur
+    die Außenkante. Einzelne Rechtecke hätten innen Haarfugen, durch die beim Kantenglätten der
+    Hintergrund als Streifen durchscheint.
+    """
     p = k * U
+    paths = {}
     for r, line in enumerate(rows):
         c = 0
         while c < len(line):
@@ -88,8 +95,10 @@ def sprite(out, x, y, k, rows, colors):
             start = c
             while c < len(line) and line[c] == ch:
                 c += 1
-            out.append(f'<rect x="{x + start * p:.2f}" y="{y + r * p:.2f}" width="{(c - start) * p + 0.02:.2f}" '
-                       f'height="{p + 0.02:.2f}" fill="{colors[ch]}"/>')
+            paths.setdefault(colors[ch], []).append(
+                f"M{x + start * p:.3f},{y + r * p:.3f}h{(c - start) * p:.3f}v{p:.3f}h{-(c - start) * p:.3f}z")
+    for col, d in paths.items():
+        out.append(f'<path d="{"".join(d)}" fill="{col}"/>')
 
 
 def panel(out, x, y, w, h, fill, line, k=1, b=1):
@@ -158,6 +167,10 @@ class Grid:
         self.fill(x, y, 1, 1, col)
 
     def svg(self, out, x0, y0):
+        """Jede Farbstrecke steht eine halbe Kachel nach rechts und unten über: die nächste Strecke
+        (gezeichnet wird zeilenweise von links oben) übermalt den Überstand, am Rand schneidet ihn der
+        Bildschirm ab. So entstehen keine Haarfugen, durch die beim Kantenglätten mancher PDF-Viewer
+        der dunkle Rahmen dahinter als Streifen durchscheint."""
         for r, row in enumerate(self.c):
             c = 0
             while c < self.cols:
@@ -165,7 +178,7 @@ class Grid:
                 while c < self.cols and row[c] == col:
                     c += 1
                 out.append(f'<rect x="{x0 + start * T:.2f}" y="{y0 + r * T:.2f}" '
-                           f'width="{(c - start) * T + 0.02:.2f}" height="{T + 0.02:.2f}" fill="{col}"/>')
+                           f'width="{(c - start) * T + T / 2:.2f}" height="{T + T / 2:.2f}" fill="{col}"/>')
 
 
 def house(g, x, y, w, h, roof):
@@ -312,6 +325,73 @@ MAP_ROWS = 34
 SLOGAN = "ein Spiel. Dein echtes Viertel."      # hinter dem grünen „(K)“
 CTA = "Wie viele Lücken hat dein Viertel? Scan und sieh nach."
 
+SUBLINE = ("StreetComplete ist wie eine Quest-Karte. "
+           "Nur landet jede Antwort in OpenStreetMap – freie Daten, die Apps weltweit nutzen.")
+
+
+def screen(out, t, x, y, cols, rows, uid="screen"):
+    """Spielbild mit Rahmen; (x, y) = linke obere Ecke der Karte. Gibt die Höhe ohne Rahmen zurück."""
+    mw, mh = cols * T, rows * T
+    out.append(f'<rect x="{x - 2 * U:.2f}" y="{y - 2 * U:.2f}" width="{mw + 4 * U:.2f}" height="{mh + 4 * U:.2f}" '
+               f'fill="{t["frame"]}"/>')
+    out.append(f'<clipPath id="{uid}"><rect x="{x:.2f}" y="{y:.2f}" width="{mw:.2f}" height="{mh:.2f}"/></clipPath>')
+    out.append(f'<g clip-path="url(#{uid})">')
+    game_screen(out, x, y, cols, rows)
+    out.append("</g>")
+    return mh
+
+
+def poster_quer(t):
+    """Querformat (A4 quer gezeichnet): Titel oben über die ganze Breite („DEIN VIERTEL“ in einer Zeile),
+    darunter links Spielbild und Spruch, rechts Aufforderung mit QR-Code, unten links der Absender."""
+    w, h = c.size(quer=True)
+    out = ['<g shape-rendering="crispEdges">']
+    y = M
+    y += title(out, M, y, "LEVEL 1", 2, t["level"]) + 5
+    assert title_width("DEIN VIERTEL", 4) <= w - 2 * M
+    y += title(out, M, y, "DEIN VIERTEL", 4, t["fg"]) + 8
+    cols, rows = 59, 34                          # wie im Hochformat
+    mw = cols * T
+    mh = screen(out, t, M + 2 * U, y + 2 * U, cols, rows)
+    ss = 12
+    base_y = y + mh + 4 * U + 6 + druck.cap_height(700, ss)
+    out.append(f'<text x="{M}" y="{base_y:.2f}" font-size="{ss}" font-weight="700" fill="{t["fg"]}">'
+               f'<tspan fill="{t["accent"]}">(K)</tspan>{SLOGAN}</text>')
+    assert druck.text_width("(K)" + SLOGAN, 700, ss) <= mw
+    out.append("</g>")
+    foot = h - M + 3
+    c.footer(out, M, foot, t["fg"], t["accent"], width=mw)
+    assert base_y < foot - c.FOOTER_SIZE - 5, ("Spruch stößt an den Absender", round(base_y, 1))
+
+    # rechts: Aufforderung oben, QR-Code darunter, Adresse
+    rx = M + mw + 4 * U + 10
+    rw = w - M - rx
+    ty = y + druck.cap_height(700, 8)
+    for i, line in enumerate(["Wie viele Lücken hat", "dein Viertel?", "Scan und sieh nach."]):
+        assert druck.text_width(line, 700, 8) <= rw, line
+        out.append(c.text(rx, ty + i * 8 * 1.15, line, 8, 700, t["fg"]))
+    ty += 2 * 8 * 1.15
+    sub = ["StreetComplete ist wie eine", "Quest-Karte. Nur landet jede", "Antwort in OpenStreetMap –",
+           "freie Daten, die Apps weltweit nutzen."]   # feste Zeilen, kein „–“ am Zeilenanfang
+    assert " ".join(sub) == SUBLINE
+    ty += 3.5 + druck.cap_height(500, 5.6)
+    for i, line in enumerate(sub):
+        assert druck.text_width(line, 500, 5.6) <= rw, line
+        out.append(c.text(rx, ty + i * 5.6 * 1.3, line, 5.6, 500, t["sub"]))
+    ty += (len(sub) - 1) * 5.6 * 1.3
+    ty = c.paragraph(out, rx, ty + 3, "Einzige Regel: Nur eintragen, was es wirklich gibt.", 5.6, rw, 600, t["fg"], 1.3)
+    ls = 5.6
+    label_y = foot
+    n = round(1 / druck.qr_path(druck.go("loslegen"), 0, 0, 1)[3])
+    box_bottom = label_y - druck.cap_height(700, ls) - 3
+    qs = min((box_bottom - ty - 6) / (1 + 8 / n), rw / (1 + 8 / n), 54)
+    assert qs >= 36, ("QR-Code zu klein", round(qs, 1))
+    pad = 4 * qs / n
+    c.qr_block(out, rx + pad, box_bottom - pad - qs, qs, druck.go("loslegen"))
+    out.append(c.text(rx, label_y, druck.show("loslegen"), ls, 700, t["accent"]))
+    return c.page(t["bg"], out, quer=True)
+
+
 def poster(t):
     out = ['<g shape-rendering="crispEdges">']
     y = M
@@ -338,8 +418,7 @@ def poster(t):
     top_qr = c.bottom(out, t["fg"], t["sub"], t["accent"],
                         CTA,
                         # Motiv der Zielgruppe: Quests, Erfolge, Rang – und dass es wirklich etwas bringt
-                        "StreetComplete ist wie eine Quest-Karte. "
-                        "Nur landet jede Antwort in OpenStreetMap – freie Daten, die Apps weltweit nutzen.",
+                        SUBLINE,
                         url=druck.go("loslegen"), qs=40, s1=7.0, s2=4.7, w1=700)
     assert base_y < top_qr - 6, (base_y, top_qr)
     return c.page(t["bg"], out)
@@ -351,7 +430,9 @@ def main():
     # die dunkle bleibt als Option: python3 make_pixel.py dunkel
     import sys
     theme = sys.argv[1] if len(sys.argv) > 1 else "hell"
-    c.build("aushang-pixel" + ("" if theme == "hell" else f"-{theme}"), poster(THEMES[theme]))
+    name = "aushang-pixel" + ("" if theme == "hell" else f"-{theme}")
+    c.build(name, poster(THEMES[theme]))
+    c.build(name + "-quer", poster_quer(THEMES[theme]), quer=True)
 
 
 if __name__ == "__main__":

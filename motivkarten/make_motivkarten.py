@@ -198,7 +198,7 @@ FELS_X, FIG_H = 154, 46      # Sozial: linke Kante des Felses, Körpergröße de
 
 
 def front_sozial():
-    """Für dich ein Bordstein. Für andere ein Berg. – hoher Fels, vier Menschen davor, eine Frage.
+    """Für dich ein Bordstein. Für andere ein Berg. – hoher Fels, vier Menschen davor, zwei Fragen.
 
     Der Fels ist schmaler als auf dem Aushang, damit alle vier Figuren groß genug Platz haben.
     """
@@ -219,16 +219,18 @@ def front_sozial():
     out.append(f'<rect x="{bx}" y="{top:.2f}" width="{bw:.2f}" height="{ground - top:.2f}" fill="{sozial.STONE_FRONT}"/>')
     out.append(f'<rect x="{bx}" y="{top - 4:.2f}" width="{bw:.2f}" height="5" fill="{sozial.STONE_TOP}"/>')
     x = VM - 2
-    chair = None
+    pos = {}
     for fig, col in [(sozial.rollator_user, "#e8590c"), (sozial.stroller_parent, "#0c8599"),
                      (sozial.cane_walker, sozial.ACCENT), (sozial.wheelchair, "#c2255c")]:
-        if fig is sozial.wheelchair:
-            chair = x
+        pos[fig] = x
         x += fig(out, x, ground, fh, col) + 1.0
     assert x < x_cliff - 4, ("Figuren stoßen an den Fels", round(x, 1))
-    # Eine Frage, groß genug für die Karte – die, die StreetComplete wirklich stellt
-    hx, hy = chair + 0.372 * fh, ground - fh
-    right = sozial.bubble(out, hx, hy - fh * 0.12 - 3, ["Wie hoch ist", "der Bordstein?"], "#c2255c", VM + 30,
+    # Zwei Fragen, groß genug für die Karte – beide stellt StreetComplete wirklich.
+    # Kopfposition relativ zur linken Kante wie auf dem Aushang (make_sozial.scene).
+    hx, hy = pos[sozial.stroller_parent] + 0.12 * fh, ground - 0.91 * fh
+    left = sozial.bubble(out, hx, hy - fh * 0.12 - 3, ["Gibt es eine", "Rampe?"], "#0c8599", VM - 4, size=10)
+    hx, hy = pos[sozial.wheelchair] + 0.372 * fh, ground - fh
+    right = sozial.bubble(out, hx, hy - fh * 0.12 - 3, ["Wie hoch ist", "der Bordstein?"], "#c2255c", left + 2,
                           size=10)
     assert right < VW - 4, "Sprechblase ragt aus der Karte"
     return sozial.BG, scaled(out)

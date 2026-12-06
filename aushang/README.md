@@ -16,6 +16,15 @@ so bleibt alles im bedruckbaren Bereich, auch am Blattende, wo viele Drucker meh
 | <img src="aushang-pappe.png" width="90" alt="Pappe"> | Pappe | Umweltbewusste | etwas bewirken, Belege statt Meinung | Demo-Pappschild „Mapping for Future“ | [`aushang-pappe-a4.pdf`](aushang-pappe-a4.pdf) |
 | <img src="aushang-sozial.png" width="90" alt="Sozial"> | Sozial | sozial Engagierte | anderen helfen | „Für dich ein Bordstein. Für andere ein Berg.“ | [`aushang-sozial-a4.pdf`](aushang-sozial-a4.pdf) |
 
+**Querformat** (A5 quer, z.B. fürs Autofenster) gibt es für alle fünf, als `aushang-<motiv>-quer-a4.pdf`.
+Zwei übereinander auf A4 hoch, Schnitt in der Mitte. Links steht das Bild, rechts die Aufforderung mit
+QR-Code; Pixel und Sozial haben den Titel oben über die ganze Breite. Die Bilder sind dieselben wie im
+Hochformat, nur anders angeordnet (die Pappe-Szene verkleinert, mit größer gezeichnetem QR-Zettel).
+
+| <img src="aushang-klassisch-quer.png" width="170" alt="Klassisch quer"> | <img src="aushang-gelb-quer.png" width="170" alt="Gelb quer"> | <img src="aushang-pixel-quer.png" width="170" alt="Pixel quer"> | <img src="aushang-pappe-quer.png" width="170" alt="Pappe quer"> | <img src="aushang-sozial-quer.png" width="170" alt="Sozial quer"> |
+|:---:|:---:|:---:|:---:|:---:|
+| [`klassisch-quer`](aushang-klassisch-quer-a4.pdf) | [`gelb-quer`](aushang-gelb-quer-a4.pdf) | [`pixel-quer`](aushang-pixel-quer-a4.pdf) | [`pappe-quer`](aushang-pappe-quer-a4.pdf) | [`sozial-quer`](aushang-sozial-quer-a4.pdf) |
+
 Aufgeteilt ist nach Interessen, nicht nach Alter oder Geschlecht. Die Motive gibt es auch als
 Karten zum Liegenlassen: [`../motivkarten/`](../motivkarten/).
 
@@ -52,12 +61,12 @@ Karten zum Liegenlassen: [`../motivkarten/`](../motivkarten/).
 
 | Datei | Inhalt |
 |---|---|
-| `make_klassisch.py` | klassischer Aushang (gestaltet auf A5, eigenes Skript) |
+| `make_klassisch.py` | klassischer Aushang (gestaltet auf A5, eigenes Skript), hoch und quer |
 | `common.py` | Bausteine der vier anderen: Text, QR-Feld unten, Fußzeile, Seite, `build()` (Bogen) |
-| `make_gelb.py` | gelber Aushang, nur Typografie |
-| `make_pixel.py` | Pixel-Aushang (helle Fassung; `dunkel` als Argument) |
-| `make_pappe.py` | Demo-Szene mit Pappschildern, Filzstift-Schrift Permanent Marker |
-| `make_sozial.py` | Fels-Bordstein mit vier Menschen und Sprechblasen |
+| `make_gelb.py` | gelber Aushang, nur Typografie, hoch und quer |
+| `make_pixel.py` | Pixel-Aushang (helle Fassung; `dunkel` als Argument), hoch und quer |
+| `make_pappe.py` | Demo-Szene mit Pappschildern, Filzstift-Schrift Permanent Marker, hoch und quer |
+| `make_sozial.py` | Fels-Bordstein mit vier Menschen und Sprechblasen, hoch und quer |
 
 Gelb, Pixel, Pappe und Sozial werden auf A4 (210 × 297) gezeichnet und für den Bogen verkleinert;
 die Zeichnungen nutzen auch die Motivkarten. Den Bogen baut `gemeinsam/make_a4.py` (`a5_two_up`).

@@ -128,12 +128,14 @@ def sheet(card_path, ident, guides=False):
     return ET.tostring(svg, encoding="unicode")
 
 
-# --- Aushänge: zwei nebeneinander auf A4 quer, ein Schnitt in der Mitte -------------
+# --- Aushänge: zwei auf einem A4-Bogen, ein Schnitt in der Mitte -------------------
 #
 # Der Bogen wird nur einmal halbiert: jede Hälfte ist genau A5 (148,5 x 210) und passt in fertige
 # A5-Laminierfolien. Der Aushang sitzt mittig in seiner Hälfte, mit weißem Rand rundum – breit genug
 # für den nicht bedruckbaren Druckerrand, der am Blattende oft größer ist als am Anfang. Der Schnitt
 # liegt im weißen Streifen zwischen den Aushängen, ein paar mm daneben schaden also nicht.
+# Hochformat: A4 quer, zwei nebeneinander. Querformat (quer=True): A4 hoch, zwei übereinander –
+# derselbe Bogen um 90° gedreht.
 
 SHEET_W, SHEET_H = 297, 210       # A4 quer
 HALF_W = SHEET_W / 2              # 148,5 = A5-Breite
@@ -143,25 +145,29 @@ POSTER_Y = (SHEET_H - POSTER_H) / 2   # 10 mm Rand oben/unten
 POSTER_MIN_RAND = 7               # mindestens so viel Rand zum Papier (Druckerrand)
 
 
-def a5_two_up(make, guides=False, view=(148, 210)):
-    """A4 quer, zwei Aushänge nebeneinander, je mittig in einer A5-Hälfte; ein Schnitt in der Mitte.
+def a5_two_up(make, guides=False, view=(148, 210), quer=False):
+    """Zwei Aushänge auf A4, je mittig in einer A5-Hälfte; ein Schnitt in der Mitte.
 
+    Hochformat: A4 quer, nebeneinander. quer=True: A5 quer, auf A4 hoch übereinander.
     make(uid) liefert den Inhalt eines Blatts in eigenen Koordinaten 0..view; er wird auf POSTER_W x
-    POSTER_H skaliert (bei minimal anderem Seitenverhältnis an den Rändern um Bruchteile eines mm beschnitten).
-    guides=True: hellgraue Schnittlinie über die ganze Bogenhöhe in der Mitte (nur Vorderseite, wegen Duplex).
+    POSTER_H (quer: POSTER_H x POSTER_W) skaliert (bei minimal anderem Seitenverhältnis an den Rändern
+    um Bruchteile eines mm beschnitten).
+    guides=True: hellgraue Schnittlinie über den ganzen Bogen in der Mitte (nur Vorderseite, wegen Duplex).
     """
     assert min(POSTER_X, POSTER_Y) >= POSTER_MIN_RAND, "zu wenig Rand für den Druckerrand"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{SHEET_W}mm" height="{SHEET_H}mm" '
-           f'viewBox="0 0 {SHEET_W} {SHEET_H}">',
-           f'<rect width="{SHEET_W}" height="{SHEET_H}" fill="#fff"/>']
+    sw, sh, pw, ph = (SHEET_H, SHEET_W, POSTER_H, POSTER_W) if quer else (SHEET_W, SHEET_H, POSTER_W, POSTER_H)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{sw}mm" height="{sh}mm" viewBox="0 0 {sw} {sh}">',
+           f'<rect width="{sw}" height="{sh}" fill="#fff"/>']
     for i in range(2):
-        out.append(f'<svg x="{i * HALF_W + POSTER_X:.3f}" y="{POSTER_Y:.3f}" width="{POSTER_W}" height="{POSTER_H}" '
+        x, y = (POSTER_Y, i * HALF_W + POSTER_X) if quer else (i * HALF_W + POSTER_X, POSTER_Y)
+        out.append(f'<svg x="{x:.3f}" y="{y:.3f}" width="{pw}" height="{ph}" '
                    f'viewBox="0 0 {view[0]} {view[1]}" preserveAspectRatio="xMidYMid slice" overflow="hidden">')
         out.append('<g font-family="Barlow Condensed">')
         out.extend(make(f"p{i}"))
         out.append("</g></svg>")
     if guides:
-        out.append(f'<line x1="{HALF_W}" y1="0" x2="{HALF_W}" y2="{SHEET_H}" '
+        line = (0, HALF_W, sw, HALF_W) if quer else (HALF_W, 0, HALF_W, sh)
+        out.append('<line x1="{}" y1="{}" x2="{}" y2="{}" '.format(*line) +
                    f'stroke="{GUIDE_COLOR}" stroke-width="{GUIDE_WIDTH}"/>')
     out.append("</svg>")
     return "\n".join(out)

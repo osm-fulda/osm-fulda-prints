@@ -111,10 +111,16 @@ def bottom(out, fg, sub, accent, line1, line2, *, url, qs=36, s1=6.2, s2=4.8, w1
     return qy - pad     # Oberkante des weißen QR-Felds
 
 
-def page(bg, body):
+def size(quer=False):
+    """Zeichenfläche: A4 hoch (W x H), quer gedreht (H x W)."""
+    return (H, W) if quer else (W, H)
+
+
+def page(bg, body, quer=False):
+    w, h = size(quer)
     return "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">',
-        f'<rect width="{W}" height="{H}" fill="{bg}"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
+        f'<rect width="{w}" height="{h}" fill="{bg}"/>',
         f'<g font-family="{druck.FONT}">', *body, "</g></svg>",
     ])
 
@@ -127,23 +133,25 @@ def _prefix_ids(svg, prefix):
     return svg
 
 
-def a5(svg_text, uid):
-    """Das Blatt als verschachteltes SVG in Blattkoordinaten (0..W x 0..H) für make_a4.a5_two_up."""
-    inner = re.sub(r"^<svg [^>]*>", f'<svg x="0" y="0" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+def a5(svg_text, uid, quer=False):
+    """Das Blatt als verschachteltes SVG in Blattkoordinaten (0..w x 0..h) für make_a4.a5_two_up."""
+    w, h = size(quer)
+    inner = re.sub(r"^<svg [^>]*>", f'<svg x="0" y="0" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
                    svg_text, count=1)
     return [_prefix_ids(inner, f"{uid}-")]
 
 
-def build(name, svg_text):
+def build(name, svg_text, quer=False):
     """SVG (A4-Koordinaten) und Vorschau-PNG schreiben, dazu den Druckbogen <name>-a4.pdf:
-    zwei Blätter auf A4 quer, je mittig auf einer A5-Hälfte, Schnitt in der Mitte (make_a4.a5_two_up).
+    zwei Blätter auf A4, je mittig auf einer A5-Hälfte, Schnitt in der Mitte (make_a4.a5_two_up).
+    quer=True: gezeichnet auf A4 quer, gedruckt als A5 quer, zwei übereinander auf A4 hoch.
     Ordner: druck.ausgabe("aushang")."""
     os.chdir(druck.ausgabe("aushang"))
     with open(f"{name}.svg", "w") as f:
         f.write(svg_text)
     druck.png(f"{name}.svg", f"{name}.png", dpi=110)
     with open(f"bogen-{name}.svg", "w") as f:
-        f.write(make_a4.a5_two_up(lambda uid: a5(svg_text, uid), guides=True, view=(W, H)))
+        f.write(make_a4.a5_two_up(lambda uid: a5(svg_text, uid, quer), guides=True, view=size(quer), quer=quer))
     druck.pdf([f"bogen-{name}.svg"], f"{name}-roh.pdf")
     make_a4.compress(f"{name}-roh.pdf", f"{name}-a4.pdf")
     os.remove(f"{name}-roh.pdf")

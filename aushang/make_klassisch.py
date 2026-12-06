@@ -9,6 +9,8 @@ Nur eine Seite. Pinnwand/Brett: einseitig drucken (Seite 1). Glasscheibe: beidse
 die Vorderseite von innen und außen lesbar.
   aushang-klassisch-a4.pdf       – Seite 1 mit Schnittlinie in der Mitte, Seite 2 = dieselbe Seite ohne Linien für Duplex
   aushang-klassisch.svg/png      – Einzelseite zur Kontrolle
+  aushang-klassisch-quer-a4.pdf  – A5 quer (z.B. fürs Autofenster), zwei übereinander auf A4 hoch
+  aushang-klassisch-quer.svg/png – Einzelseite quer zur Kontrolle
 
 Schrift, Titelbild und URLs aus ../gemeinsam (druck.py).
 """
@@ -187,13 +189,14 @@ def qr_cta(out, y_bottom):
     return qy - pad
 
 
-def logo_head(out, bh):
+def logo_head(out, bh, x=M, width=TW):
     """Ersatz fürs Titelbild: Logo und Schriftzug mittig, gleich hoch wie das Titelbild."""
     ks, sp = 5.0, 1.0
-    ks = druck.shrink(druck.SCHRIFTZUG, 500, ks, TW - len(druck.SCHRIFTZUG) * sp, "Schriftzug")
+    ks = druck.shrink(druck.SCHRIFTZUG, 500, ks, width - len(druck.SCHRIFTZUG) * sp, "Schriftzug")
     ls = bh - 6 - cap(500, ks) - 4
-    out.append(druck.logo_svg((W - ls) / 2, M + 2, ls))
-    out.append(text(W / 2 + sp / 2, M + 2 + ls + 4 + cap(500, ks), druck.SCHRIFTZUG, ks, 500, GREY, "middle")
+    cx = x + width / 2
+    out.append(druck.logo_svg(cx - ls / 2, M + 2, ls))
+    out.append(text(cx + sp / 2, M + 2 + ls + 4 + cap(500, ks), druck.SCHRIFTZUG, ks, 500, GREY, "middle")
                .replace("<text ", f'<text letter-spacing="{sp}" ', 1))
 
 
@@ -227,10 +230,72 @@ def front(uid):
     return out
 
 
-def a5(body):
+QW, QH = H, W          # A5 quer
+QLW = 120              # linke Spalte quer: Titelbild, Überschrift, Text
+QRX = M + QLW + 9      # rechte Spalte quer: Aufforderung, QR-Code, Absender
+QRW = QW - M - QRX
+
+
+def front_quer(uid):
+    """A5 quer: links Titelbild, Überschrift und Text, rechts Aufforderung, großer QR-Code und Absender."""
+    out = []
+    bh = QLW / BANNER_RATIO
+    if BANNER:
+        out.append(f'<clipPath id="{uid}-banner"><rect x="{M}" y="{M}" width="{QLW}" height="{bh:.2f}" rx="3"/></clipPath>')
+        out.append(f'<image href="{BANNER}" x="{M}" y="{M}" width="{QLW}" height="{bh:.2f}" '
+                   f'preserveAspectRatio="xMidYMid slice" clip-path="url(#{uid}-banner)"/>')
+    else:
+        logo_head(out, bh, M, QLW)
+    foot = QH - M
+    y = M + bh + 6
+    hs = min(HEAD_MAX, *(HEAD_MAX * QLW / text_width(l, 700, HEAD_MAX) for l in FRONT["headline"]))
+    y += cap(700, hs)
+    for i, line in enumerate(FRONT["headline"]):
+        out.append(text(M, y + i * hs * HEAD_LEAD, line, hs, 700))
+    y += (len(FRONT["headline"]) - 1) * hs * HEAD_LEAD
+    ss = druck.shrink(FRONT["sub"], 500, 6.2, QLW, "Untertitel")
+    y += 4 + cap(500, ss)
+    out.append(text(M, y, FRONT["sub"], ss, 500, ACCENT))
+    y = paragraph(out, M, y + 4, FRONT["body"], 4.3, QLW)
+    assert y <= foot + 0.01, ("linke Spalte zu lang", round(y, 1), foot)
+
+    # rechts: Aufforderung, QR-Code so groß wie Platz ist, Adresse, Absender in zwei Zeilen
+    cs = 9.0
+    lines = ["Fehlt was?", "Trag es ein."]
+    y = M + cap(700, cs)
+    for i, line in enumerate(lines):
+        assert text_width(line, 700, cs) <= QRW, line
+        out.append(text(QRX, y + i * cs * 1.15, line, cs, 700))
+    y += (len(lines) - 1) * cs * 1.15
+    # feste Zeilen nach Sinn (in der schmalen Spalte bricht der automatische Umbruch ungünstig)
+    for lines, weight, gap in ((["Die App StreetComplete stellt dir", "unterwegs kurze Fragen.", "Ein Fingertipp genügt."], 400, 3),
+                               (["Einzige Regel: Nur eintragen,", "was es wirklich gibt."], 600, 2.2)):
+        y += gap + cap(weight, 4.8)
+        for i, line in enumerate(lines):
+            assert text_width(line, weight, 4.8) <= QRW, line
+            out.append(text(QRX, y + i * 4.8 * 1.3, line, 4.8, weight))
+        y += (len(lines) - 1) * 4.8 * 1.3
+    name, links = FRONT["footer"]
+    fs = min(druck.shrink(name, 700, 3.9, QRW, "Absender"), druck.shrink(links, 700, 3.9, QRW, "Kontakt"))
+    out.append(text(QRX, foot - fs * 1.25, name, fs, 700))
+    out.append(text(QRX, foot, links, fs, 700, ACCENT))
+    ls = 5.4
+    label_y = foot - fs * 1.25 - fs - 5
+    out.append(text(QRX, label_y, druck.show("loslegen"), ls, 700, ACCENT))
+    qbottom = label_y - cap(700, ls) - 3
+    n = round(1 / druck.qr_path(druck.go("loslegen"), 0, 0, 1)[3])
+    qs = min(qbottom - (y + 6), QRW)
+    assert qs >= 36, ("QR-Code zu klein", round(qs, 1))
+    assert 9 >= 4 * qs / n, "Abstand zur linken Spalte kleiner als die Ruhezone"   # weißer Grund, Ruhezone links im Spaltenabstand
+    qr(out, druck.go("loslegen"), QRX, qbottom - qs, qs)
+    return out
+
+
+def a5(body, quer=False):
+    w, h = (QW, QH) if quer else (W, H)
     return "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">',
-        f'<rect width="{W}" height="{H}" fill="#fff"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
+        f'<rect width="{w}" height="{h}" fill="#fff"/>',
         f'<g font-family="Barlow Condensed">',
         *body,
         "</g></svg>",
@@ -262,6 +327,15 @@ def main():
         f.write(make_a4.a5_two_up(front))
     render(["bogen-klassisch.svg", "bogen-klassisch-ohne-linie.svg"], "aushang-klassisch-a4.pdf")
     print("aushang-klassisch-a4.pdf geschrieben")
+    print("Querformat:")
+    with open("aushang-klassisch-quer.svg", "w") as f:
+        f.write(a5(front_quer("q"), quer=True))
+    subprocess.run(["rsvg-convert", "-d", "300", "-p", "300", "-o", "aushang-klassisch-quer.png",
+                    "aushang-klassisch-quer.svg"], check=True)
+    with open("bogen-klassisch-quer.svg", "w") as f:
+        f.write(make_a4.a5_two_up(front_quer, guides=True, view=(QW, QH), quer=True))
+    render(["bogen-klassisch-quer.svg"], "aushang-klassisch-quer-a4.pdf")
+    print("aushang-klassisch-quer-a4.pdf geschrieben")
 
 
 if __name__ == "__main__":

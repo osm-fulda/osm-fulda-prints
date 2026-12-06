@@ -2,6 +2,7 @@
 """Aushang für sozial Engagierte: „Für dich ein Bordstein. Für andere ein Berg.“ (A5, gezeichnet auf A4).
 
   aushang-sozial.png, aushang-sozial-a4.pdf (Bogen, 2x A5)
+  aushang-sozial-quer.png, aushang-sozial-quer-a4.pdf (A5 quer, z.B. fürs Autofenster)
 
 Idee: Perspektivwechsel durch Größe. Ein Bordstein als Felswand mit Gipfelfahne, mit Maßpfeil „12 cm“;
 davor vier Menschen (Rollator, Kinderwagen, Langstock, Rollstuhl). Motiv der Zielgruppe: anderen helfen, Barrieren sichtbar machen.
@@ -21,12 +22,12 @@ STONE_FRONT, STONE_TOP, STONE_LINE = "#a3a9b0", "#c9ced3", "#8a9097"
 GROUND = "#d9cff5"
 
 
-def lines_block(out, y, lines, size, weight, col, lead=1.28):
+def lines_block(out, y, lines, size, weight, col, lead=1.28, x=M, width=TW):
     """Feste Zeilen (Umbruch nach Sinn). y = Oberkante. Gibt letzte Grundlinie zurück."""
     y += druck.cap_height(weight, size)
     for i, line in enumerate(lines):
-        assert druck.text_width(line, weight, size) <= TW, line
-        out.append(text(M, y + i * size * lead, line, size, weight, col))
+        assert druck.text_width(line, weight, size) <= width, line
+        out.append(text(x, y + i * size * lead, line, size, weight, col))
     return y + (len(lines) - 1) * size * lead
 
 
@@ -118,7 +119,7 @@ def stroller_parent(out, x, g, h, col):
     return h * 0.85
 
 
-def cliff(out, x0, top, ground):
+def cliff(out, x0, top, ground, W=W):
     """Ein Bordstein, gezeichnet wie eine Felswand: oben Gehweg und Gipfelfahne, vorne zerklüftet."""
     import random
     rnd = random.Random(12)
@@ -156,17 +157,19 @@ def cliff(out, x0, top, ground):
     out.append(text(ax, ly + druck.cap_height(700, ls) / 2, "12 cm", ls, 700, "#ffffff", "middle"))
 
 
-def scene(out, top, ground, x_cliff, fh):
-    out.append(f'<rect x="0" y="{ground:.2f}" width="{W}" height="6" fill="{GROUND}"/>')
-    cliff(out, x_cliff, top, ground)
+def scene(out, top, ground, x_cliff, fh, x_people=M - 2, W=W, ground_x0=0, ground_h=6):
+    """ground_x0: wo der Boden links beginnt; ground_h: Höhe des Bodenstreifens (0 = kein Weg)."""
+    if ground_h:
+        out.append(f'<rect x="{ground_x0:.2f}" y="{ground:.2f}" width="{W - ground_x0:.2f}" height="{ground_h}" fill="{GROUND}"/>')
+    cliff(out, x_cliff, top, ground, W)
     # Jede Figur stellt die Frage, die StreetComplete wirklich stellt (Sprechblase über dem Kopf).
     # Kopfposition relativ zur linken Kante x: (dx, dy) in Körpergrößen.
     figs = [(rollator_user, "#e8590c", (0.22, 0.84), ["Gibt es hier", "eine Bank?"]),
             (stroller_parent, "#0c8599", (0.12, 0.91), ["Gibt es eine", "Rampe?"]),
             (cane_walker, ACCENT, (0.14, 0.91), ["Gibt es", "Leitlinien?"]),
             (wheelchair, "#c2255c", (0.372, 1.0), ["Wie hoch ist", "der Bordstein?"])]
-    x = M - 2
-    prev_right = 0
+    x = x_people
+    prev_right = x_people - 4
     for fig, col, (dx, dy), q in figs:
         hx, hy = x + dx * fh, ground - dy * fh
         prev_right = bubble(out, hx, hy - fh * 0.12 - 3, q, col, prev_right)
@@ -214,9 +217,51 @@ def poster():
     return c.page(BG, out)
 
 
+FINGERTIPP = ["Ein Fingertipp von dir macht", "den Weg für andere planbar."]
+WHY = ("Die App StreetComplete fragt dich unterwegs nach Stufen, Rampen und Bordsteinen. "
+       "Mit deinen Antworten planen andere ihren Weg – zum Beispiel mit Wheelmap.")
+
+
+def poster_quer():
+    """Querformat (A4 quer gezeichnet): Titel oben über die Breite, darunter links Text, QR-Code und
+    Absender, rechts die Menschen vor dem Fels. Menschen und Fels stehen direkt auf der Unterkante des
+    Blatts, ohne Weg; der Fels reicht wie im Hochformat bis an den rechten Rand."""
+    w, h = c.size(quer=True)
+    out = []
+    y = lines_block(out, M + 2, ["Für dich ein Bordstein."], 19, 700, c.INK, width=w - 2 * M)
+    y = lines_block(out, y + 7, ["Für andere ein Berg."], 27, 700, ACCENT, width=w - 2 * M)
+    lw = 96                                      # linke Spalte
+    x_cliff = 238
+    # Der Fels reicht fast bis oben: der Titel endet links davon (Fahne 20 mm über der Kante)
+    top, ground = M + 22, h
+    assert M + druck.text_width("Für andere ein Berg.", 700, 27) < x_cliff - 10
+    scene(out, top, ground, x_cliff, 40, x_people=M + lw + 6, W=w, ground_h=0)
+
+    # links: Aufforderung, Text, QR-Code mit Pfeil-Zeile daneben, darunter der Absender
+    tx = M
+    ty = lines_block(out, y + 12, FINGERTIPP, 8.6, 700, c.INK, 1.15, width=lw)
+    ty = c.paragraph(out, tx, ty + 3.5, WHY, 5.0, lw, 500, SUB, 1.3)
+    ty = c.paragraph(out, tx, ty + 3, "Einzige Regel: Nur eintragen, was es wirklich gibt.", 5.0, lw, 600, c.INK, 1.3)
+    foot = h - M + 3
+    c.footer(out, M, foot, c.INK, ACCENT, two_lines=True, width=lw)
+    foot_top = foot - c.FOOTER_SIZE * 1.25 - druck.cap_height(700, c.FOOTER_SIZE)
+    qs = 40
+    module = druck.qr_path(druck.go("loslegen"), 0, 0, qs)[3]
+    pad = 4 * module
+    qy = foot_top - 6 - pad - qs
+    c.qr_block(out, M + pad, qy, qs, druck.go("loslegen"))
+    lx = M + qs + 2 * pad + 5
+    out.append(text(lx, qy + qs - 7.5, "← Scan und hilf mit", 5.6, 700, ACCENT))
+    out.append(text(lx, qy + qs, druck.show("loslegen"), 5.6, 700, ACCENT))
+    assert druck.text_width(druck.show("loslegen"), 700, 5.6) <= M + lw - lx, "Adresse zu breit"
+    assert ty < qy - pad - 5, ("linke Spalte zu voll", round(ty, 1), round(qy - pad - 5, 1))
+    return c.page(BG, out, quer=True)
+
+
 def main():
     druck.use_project_fonts()
     c.build("aushang-sozial", poster())
+    c.build("aushang-sozial-quer", poster_quer(), quer=True)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,13 @@ Zwei pro A4-Bogen, einseitig. Einmal in der Mitte halbieren, fertig ist A5 – p
 | <img src="aushang/aushang-klassisch.png" width="130" alt="Klassisch"> | <img src="aushang/aushang-gelb.png" width="130" alt="Gelb"> | <img src="aushang/aushang-pixel.png" width="130" alt="Pixel"> | <img src="aushang/aushang-pappe.png" width="130" alt="Pappe"> | <img src="aushang/aushang-sozial.png" width="130" alt="Sozial"> |
 | [`a4.pdf`](aushang/aushang-klassisch-a4.pdf) | [`a4.pdf`](aushang/aushang-gelb-a4.pdf) | [`a4.pdf`](aushang/aushang-pixel-a4.pdf) | [`a4.pdf`](aushang/aushang-pappe-a4.pdf) | [`a4.pdf`](aushang/aushang-sozial-a4.pdf) |
 
+**Querformat** (A5 quer, z.B. fürs Autofenster), zwei übereinander auf A4 hoch, ebenfalls ein Schnitt
+in der Mitte:
+
+| <img src="aushang/aushang-klassisch-quer.png" width="150" alt="Klassisch quer"> | <img src="aushang/aushang-gelb-quer.png" width="150" alt="Gelb quer"> | <img src="aushang/aushang-pixel-quer.png" width="150" alt="Pixel quer"> | <img src="aushang/aushang-pappe-quer.png" width="150" alt="Pappe quer"> | <img src="aushang/aushang-sozial-quer.png" width="150" alt="Sozial quer"> |
+|:---:|:---:|:---:|:---:|:---:|
+| [`quer-a4.pdf`](aushang/aushang-klassisch-quer-a4.pdf) | [`quer-a4.pdf`](aushang/aushang-gelb-quer-a4.pdf) | [`quer-a4.pdf`](aushang/aushang-pixel-quer-a4.pdf) | [`quer-a4.pdf`](aushang/aushang-pappe-quer-a4.pdf) | [`quer-a4.pdf`](aushang/aushang-sozial-quer-a4.pdf) |
+
 Der klassische Aushang hat auf dem Bogen eine zweite Seite: für Glasscheiben beidseitig drucken,
 dann ist er von innen und außen lesbar.
 
